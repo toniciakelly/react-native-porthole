@@ -103,12 +103,11 @@ results.push(
   await run('C same address, CORS off', {
     shellUrl: 'http://localhost:4175/__porthole__/index.html',
     remoteOrigin: 'http://localhost:4175',
-    intercept: (page) =>
-      page.route('http://localhost:4175/__porthole__/**', async (route) => {
-        const path = new URL(route.request().url()).pathname.replace('/__porthole__/', '');
-        const body = await readFile(join(SHELL, path));
-        await route.fulfill({ body, contentType: TYPES[extname(path)] || 'text/html' });
-      }),
+    // Like WebView source={{ html, baseUrl }}: one HTML string, remote's address.
+    intercept: async (page) => {
+      const html = await readFile(join(SHELL, 'index.html'));
+      await page.route('http://localhost:4175/__porthole__/**', (route) => route.fulfill({ body: html, contentType: 'text/html' }));
+    },
   }),
 );
 

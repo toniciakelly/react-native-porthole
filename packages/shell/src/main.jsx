@@ -1,6 +1,6 @@
 import { Component, Suspense, lazy, useEffect, useState, version as reactVersion } from 'react';
 import { createRoot } from 'react-dom/client';
-import { loadRemote, registerRemotes } from '@module-federation/runtime';
+import { loadScreen } from './federation.js';
 import { PROTOCOL, onMessage, send } from './bridge.js';
 
 class ErrorBoundary extends Component {
@@ -20,13 +20,11 @@ const cache = new Map();
 function remoteComponent(name, entry, module) {
   const key = `${name}|${entry}|${module}`;
   if (!cache.has(key)) {
-    registerRemotes([{ name, entry, type: 'module' }], { force: false });
-    const id = `${name}/${module.replace(/^\.\//, '')}`;
     cache.set(
       key,
       lazy(async () => {
-        const mod = await loadRemote(id);
-        if (!mod) throw new Error(`Remote ${id} did not load`);
+        const mod = await loadScreen(name, entry, module);
+        if (!mod) throw new Error(`Remote ${name}/${module} did not load`);
         return mod;
       }),
     );

@@ -2,8 +2,14 @@
 // on a device or simulator yet. The browser spike only proves the shell side.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { WebView, type WebViewMessageEvent } from 'react-native-webview';
+import { WebView as RNWebView, type WebViewMessageEvent } from 'react-native-webview';
 import type { RemotesConfig } from './remotes';
+// @ts-ignore generated file (built from packages/shell)
+import shellHtml from './shellHtml';
+
+// The package types default the generic to `undefined`, which makes props `never` under strict mode.
+const WebView = RNWebView<{}>;
+type WebView = RNWebView<{}>;
 
 const PROTOCOL = 1;
 
@@ -13,8 +19,8 @@ export type RemoteViewProps<R extends RemotesConfig, N extends keyof R & string>
   screen: R[N]['screens'][number];
   /** Plain JSON data only. Functions cannot cross into the WebView. */
   props?: Record<string, unknown>;
-  /** Address of the shell page. Device testing will decide how this is served. */
-  shellUri: string;
+  /** Called once the remote screen has drawn. `ms` counts from when this view mounted. */
+  onRendered?: (info: { ms: number; reactVersion?: string }) => void;
   onEvent?: (name: string, detail: unknown) => void;
   onError?: (error: { code: string; message?: string }) => void;
   fallback?: React.ReactNode;
@@ -26,7 +32,7 @@ export function RemoteView<R extends RemotesConfig, N extends keyof R & string>(
   remote,
   screen,
   props,
-  shellUri,
+  onRendered,
   onEvent,
   onError,
   fallback = null,
@@ -36,7 +42,12 @@ export function RemoteView<R extends RemotesConfig, N extends keyof R & string>(
   const [shellReady, setShellReady] = useState(false);
   const [rendered, setRendered] = useState(false);
   const entry = remotes[remote].entry;
-  const origin = useMemo(() => new URL(entry).origin, [entry]);
+  // "scheme://host[:port]" without relying on the URL class, which is incomplete in React Native.
+  const origin = useMemo(() => (/^[a-z]+:\/\/[^/]+/i.exec(entry) || [''])[0], [entry]);
+  // The shell is loaded from a string but told it lives on the remote's own
+  // address. Then the remote's code, API calls and cookies are all same-origin.
+  const baseUrl = `${origin}/__porthole__/`;
+  const startedAt = useRef(Date.now());
 
   const post = useCallback((type: string, payload: unknown) => {
     const msg = JSON.stringify({ porthole: PROTOCOL, type, payload });
@@ -63,22 +74,25 @@ export function RemoteView<R extends RemotesConfig, N extends keyof R & string>(
       }
       if (msg.porthole !== PROTOCOL) return;
       if (msg.type === 'ready') setShellReady(true);
-      if (msg.type === 'rendered') setRendered(true);
+      if (msg.type === 'rendered') {
+        setRendered(true);
+        onRendered?.({ ms: Date.now() - startedAt.current, reactVersion: msg.payload?.reactVersion });
+      }
       if (msg.type === 'event') onEvent?.(msg.payload.name, msg.payload.detail);
       if (msg.type === 'error') onError?.(msg.payload);
     },
-    [onEvent, onError],
+    [onEvent, onError, onRendered],
   );
 
   return (
     <View style={[styles.fill, style]}>
       <WebView
         ref={web}
-        source={{ uri: shellUri }}
-        originWhitelist={[origin]}
+        source={{ html: shellHtml, baseUrl }}
+        originWhitelist={[origin, 'about:*']}
         onMessage={onMessage}
         // Any address outside the remote's own origin is refused.
-        onShouldStartLoadWithRequest={(req) => req.url.startsWith(origin) || req.url === shellUri}
+        onShouldStartLoadWithRequest={(req: { url: string }) => req.url.startsWith(origin) || req.url.startsWith('about:')}
         style={[styles.fill, { opacity: rendered ? 1 : 0, backgroundColor: 'transparent' }]}
       />
       {!rendered && <View style={StyleSheet.absoluteFill}>{fallback}</View>}

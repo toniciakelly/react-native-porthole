@@ -35,9 +35,10 @@ The names and addresses are fixed inside the app, so a shipped app can only load
 
 | Path | What it is | State |
 | --- | --- | --- |
-| `packages/shell` | The federation host page that runs in the WebView | Works in a headless browser |
+| `packages/shell` | The federation host page that runs in the WebView. Builds to one self-contained HTML file. | Works in a headless browser |
 | `examples/remote-web` | A sample Vite + React 19 web app that exposes one screen | Works |
-| `packages/native` | The `<RemoteView>` component and `defineRemotes` | Draft, never run on a device |
+| `packages/native` | The `<RemoteView>` component and `defineRemotes` | Type-checks and bundles. Not yet run on a device. |
+| `examples/host-app` | A plain React Native test app | Bundles with Metro. Not yet run on a device. |
 | `spikes/browser-federation.mjs` | The experiment that checks shell + remote together | Passing |
 
 ## Run the experiment
@@ -54,7 +55,7 @@ npm run spike:browser   # needs Playwright with Chromium
 - Both share one React 19 instance. The remote does not download its own copy of `react-dom`.
 - Props go in, events come out, state survives a props update, the remote's CSS applies, and a wrong protocol version is rejected.
 - If shell and remote are on different addresses, the remote's server must send CORS headers. Without them loading fails.
-- If the shell is served as if it lived on the remote's address, no CORS headers are needed.
+- If the shell is served as if it lived on the remote's address, no CORS headers are needed. The shell is one HTML file with its JavaScript inlined, so a WebView can load it from a string with the remote's address as its base URL.
 
 ## Not yet tested
 
