@@ -8,5 +8,16 @@
     "react": ">=19",
     "react-native": ">=0.76",
     "react-native-webview": ">=13"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "prepack": "node -e \"require('fs').accessSync('src/shellHtml.js')\" || (echo 'Build the shell first: npm run build' && exit 1)"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/toniciakelly/react-native-porthole.git",
+    "directory": "packages/native"
   }
 }
