@@ -1,0 +1,10 @@
+{
+  "name": "porthole-monorepo",
+  "private": true,
+  "license": "MIT",
+  "workspaces": ["packages/*", "examples/*"],
+  "scripts": {
+    "build": "npm run build -w @porthole/shell && npm run build -w porthole-example-remote",
+    "spike:browser": "node spikes/browser-federation.mjs"
+  }
+}
