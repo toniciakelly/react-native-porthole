@@ -9,6 +9,15 @@ export type RemotesConfig = Record<string, RemoteConfig>;
 
 declare const __DEV__: boolean;
 
+/**
+ * Lower-cases the scheme and host of an address. Host names are not case
+ * sensitive, and WebViews report them in lower case, so comparing a mixed-case
+ * name (for example "My-Mac.local") against them would wrongly fail.
+ */
+export function normalizeEntry(entry: string): string {
+  return entry.replace(/^([a-z][a-z0-9+.-]*:\/\/[^/]*)/i, (m) => m.toLowerCase());
+}
+
 const isDev = () => typeof __DEV__ !== 'undefined' && __DEV__;
 
 // This device itself. Harmless in any build, and what simulators use.
@@ -38,7 +47,7 @@ export function defineRemotes<const T extends RemotesConfig>(
   const out: Record<string, RemoteConfig> = {};
   for (const [name, remote] of Object.entries(remotes)) {
     const dev = isDev() ? options.devEntries?.[name as keyof T] : undefined;
-    const entry = dev ?? remote.entry;
+    const entry = normalizeEntry(dev ?? remote.entry);
     check(name, entry);
     out[name] = { ...remote, entry };
   }

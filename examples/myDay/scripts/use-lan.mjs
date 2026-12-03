@@ -14,6 +14,6 @@ if (!host) {
     host = hostname().endsWith('.local') ? hostname() : `${hostname()}.local`;
   }
 }
-const entry = `http://${host}:4180/remoteEntry.js`;
+const entry = `http://${host.toLowerCase()}:4180/remoteEntry.js`;
 writeFileSync(new URL('../dev-remote.json', import.meta.url), `${JSON.stringify({ myTasks: entry }, null, 2)}\n`);
 console.log(`myDay will load myTasks from ${entry}`);
