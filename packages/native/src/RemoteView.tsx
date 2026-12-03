@@ -24,6 +24,14 @@ export type RemoteViewProps<R extends RemotesConfig, N extends keyof R & string>
   onEvent?: (name: string, detail: unknown) => void;
   onError?: (error: { code: string; message?: string }) => void;
   fallback?: React.ReactNode;
+  /**
+   * When true, the view is exactly as tall as the web content and does not
+   * scroll by itself. Use this to place a remote screen inside a native
+   * ScrollView. When false (default), the view fills its parent.
+   */
+  autoHeight?: boolean;
+  /** Height used with `autoHeight` until the web content reports its size. */
+  minHeight?: number;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -36,11 +44,14 @@ export function RemoteView<R extends RemotesConfig, N extends keyof R & string>(
   onEvent,
   onError,
   fallback = null,
+  autoHeight = false,
+  minHeight = 120,
   style,
 }: RemoteViewProps<R, N>) {
   const web = useRef<WebView>(null);
   const [shellReady, setShellReady] = useState(false);
   const [rendered, setRendered] = useState(false);
+  const [contentHeight, setContentHeight] = useState(0);
   const entry = remotes[remote].entry;
   // "scheme://host[:port]" without relying on the URL class, which is incomplete in React Native.
   const origin = useMemo(() => (/^[a-z]+:\/\/[^/]+/i.exec(entry) || [''])[0], [entry]);
@@ -78,6 +89,7 @@ export function RemoteView<R extends RemotesConfig, N extends keyof R & string>(
         setRendered(true);
         onRendered?.({ ms: Date.now() - startedAt.current, reactVersion: msg.payload?.reactVersion });
       }
+      if (msg.type === 'size' && typeof msg.payload?.height === 'number') setContentHeight(msg.payload.height);
       if (msg.type === 'event') onEvent?.(msg.payload.name, msg.payload.detail);
       if (msg.type === 'error') onError?.(msg.payload);
     },
@@ -85,12 +97,13 @@ export function RemoteView<R extends RemotesConfig, N extends keyof R & string>(
   );
 
   return (
-    <View style={[styles.fill, style]}>
+    <View style={[autoHeight ? { height: Math.max(contentHeight, rendered ? 0 : minHeight) } : styles.fill, style]}>
       <WebView
         ref={web}
         source={{ html: shellHtml, baseUrl }}
         originWhitelist={[origin, 'about:*']}
         onMessage={onMessage}
+        scrollEnabled={!autoHeight}
         // Any address outside the remote's own origin is refused.
         onShouldStartLoadWithRequest={(req: { url: string }) => req.url.startsWith(origin) || req.url.startsWith('about:')}
         style={[styles.fill, { opacity: rendered ? 1 : 0, backgroundColor: 'transparent' }]}
