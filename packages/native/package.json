@@ -1,0 +1,12 @@
+{
+  "name": "react-native-porthole",
+  "version": "0.0.0",
+  "description": "Load remote React web screens into React Native apps at runtime, using Module Federation inside a WebView.",
+  "license": "MIT",
+  "main": "src/index.ts",
+  "peerDependencies": {
+    "react": ">=19",
+    "react-native": ">=0.76",
+    "react-native-webview": ">=13"
+  }
+}
