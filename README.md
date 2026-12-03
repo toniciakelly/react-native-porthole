@@ -12,6 +12,25 @@ Load existing React web screens into a React Native app at run time, using Modul
 
 The React Native app cannot be the federation host itself, because its JavaScript engine has no web page to draw on.
 
+## Where remotes are registered
+
+Remotes are registered at **build time**, in a config file in the mobile app:
+
+```ts
+// remotes.config.ts
+import { defineRemotes } from 'react-native-porthole';
+
+export default defineRemotes(
+  {
+    shop: { entry: 'https://app.example.com/remoteEntry.js', screens: ['./CartScreen'] },
+  },
+  // Used in development builds only. Ignored in release builds.
+  { devEntries: { shop: 'http://localhost:4174/remoteEntry.js' } },
+);
+```
+
+The names and addresses are fixed inside the app, so a shipped app can only load from that list. What happens at run time is the download of the screen's code, which is what lets the web team update a screen without an app release. The shell is told which registered remote to load when a `<RemoteView>` mounts. There is no way to add a new address at run time in a release build.
+
 ## What is in this repository
 
 | Path | What it is | State |
