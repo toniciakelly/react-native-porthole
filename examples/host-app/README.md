@@ -21,6 +21,10 @@ cd ios && bundle install && bundle exec pod install && cd ..
 npx react-native run-ios
 ```
 
+If `pod install` fails with `Unicode Normalization not appropriate for ASCII-8BIT`, run it as `LANG=en_US.UTF-8 bundle exec pod install`.
+
+React Native 0.88 does not print app logs in the Metro terminal. Open the debugger (press `j` in Metro) to see the `[porthole]` lines.
+
 ## What a pass looks like
 
 - The middle of the screen shows "Cart A-42" with two colored buttons. That part is the remote web screen.

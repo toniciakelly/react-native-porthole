@@ -37,8 +37,8 @@ The names and addresses are fixed inside the app, so a shipped app can only load
 | --- | --- | --- |
 | `packages/shell` | The federation host page that runs in the WebView. Builds to one self-contained HTML file. | Works in a headless browser |
 | `examples/remote-web` | A sample Vite + React 19 web app that exposes one screen | Works |
-| `packages/native` | The `<RemoteView>` component and `defineRemotes` | Type-checks and bundles. Not yet run on a device. |
-| `examples/host-app` | A plain React Native test app | Bundles with Metro. Not yet run on a device. |
+| `packages/native` | The `<RemoteView>` component and `defineRemotes` | Renders the remote screen on the iOS simulator. Taps and Android not yet tested. |
+| `examples/host-app` | A plain React Native test app | Runs on the iOS simulator (iOS 26.3, Xcode 26.3) |
 | `spikes/browser-federation.mjs` | The experiment that checks shell + remote together | Passing |
 
 ## Run the experiment
@@ -57,9 +57,15 @@ npm run spike:browser   # needs Playwright with Chromium
 - If shell and remote are on different addresses, the remote's server must send CORS headers. Without them loading fails.
 - If the shell is served as if it lived on the remote's address, no CORS headers are needed. The shell is one HTML file with its JavaScript inlined, so a WebView can load it from a string with the remote's address as its base URL.
 
+## First simulator result (iPhone 17 Pro simulator, iOS 26.3.1, development build)
+
+- The remote screen rendered inside the native app, loaded from a string with the remote's address as base URL. No CORS headers were needed.
+- Time from mount to rendered: 1379 ms on first open, about 890 ms on later launches. The remote was served from localhost, so real network time is not included.
+
 ## Not yet tested
 
-- Anything on a real iPhone or Android phone
+- Taps and prop updates on the simulator, Android, and real phones
+- A remote on a real https address
 - Login cookie handoff
 - How to serve the shell on the remote's address inside a real WebView
 - A remote built against a different React 19 version than the shell
