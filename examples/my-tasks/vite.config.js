@@ -21,4 +21,6 @@ export default defineConfig({
     }),
   ],
   build: { target: 'esnext' },
+  // Lets a phone on the same Wi-Fi load the preview from this computer.
+  preview: { host: true, port: 4180, strictPort: true, allowedHosts: ['.local'] },
 });

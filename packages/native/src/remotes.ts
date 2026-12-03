@@ -9,10 +9,18 @@ export type RemotesConfig = Record<string, RemoteConfig>;
 
 declare const __DEV__: boolean;
 
+const isDev = () => typeof __DEV__ !== 'undefined' && __DEV__;
+
+// This device itself. Harmless in any build, and what simulators use.
+const LOCALHOST = /^http:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2)(:\d+)?\//i;
+// Another computer on the local network, for example a Mac on the same Wi-Fi.
+const LOCAL_NETWORK = /^http:\/\/(10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|[a-z0-9-]+\.local)(:\d+)?\//i;
+
 function check(name: string, entry: string) {
-  if (!/^https:\/\//.test(entry) && !/^http:\/\/(localhost|10\.0\.2\.2)[:/]/.test(entry)) {
-    throw new Error(`Porthole: remote "${name}" must use https (http is allowed for localhost only).`);
-  }
+  if (/^https:\/\//.test(entry) || LOCALHOST.test(entry)) return;
+  // Plain http to the local network is allowed in development builds only.
+  if (isDev() && LOCAL_NETWORK.test(entry)) return;
+  throw new Error(`Porthole: remote "${name}" must use https. Plain http to the local network is allowed in development builds only.`);
 }
 
 /**
@@ -29,7 +37,7 @@ export function defineRemotes<const T extends RemotesConfig>(
 ): T {
   const out: Record<string, RemoteConfig> = {};
   for (const [name, remote] of Object.entries(remotes)) {
-    const dev = typeof __DEV__ !== 'undefined' && __DEV__ ? options.devEntries?.[name as keyof T] : undefined;
+    const dev = isDev() ? options.devEntries?.[name as keyof T] : undefined;
     const entry = dev ?? remote.entry;
     check(name, entry);
     out[name] = { ...remote, entry };

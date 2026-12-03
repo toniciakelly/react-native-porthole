@@ -34,6 +34,20 @@ npx react-native run-ios
 
 You can also open myTasks as a normal website at http://localhost:4180 to see the same screens with the site's own header.
 
+## Run on a real iPhone
+
+The phone cannot use `localhost`, because that means the phone itself. Point the app at your Mac instead:
+
+```sh
+cd examples/myDay
+npm run use-lan            # writes dev-remote.json with http://<your-mac>.local:4180
+npx react-native run-ios --device
+```
+
+Keep `npm run serve:my-tasks` running, and keep the phone and the Mac on the same Wi-Fi. The first time, Xcode needs a signing team: open `ios/MyDay.xcworkspace`, select the MyDay target, then Signing & Capabilities, and pick your team. The phone will ask to allow local network access. Tap Allow.
+
+Run `npm run use-localhost` to switch back for the simulator. Please do not commit your own `dev-remote.json`.
+
 ## What a pass looks like
 
 - Weather, Latest email, and Stocks cards show, and the stock prices change.

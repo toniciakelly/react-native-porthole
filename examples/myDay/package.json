@@ -9,7 +9,9 @@
     "start": "react-native start",
     "test": "jest",
     "sync": "rm -rf src/porthole && mkdir -p src && cp -R ../../packages/native/src src/porthole",
-    "postinstall": "npm run sync"
+    "postinstall": "npm run sync",
+    "use-lan": "node scripts/use-lan.mjs",
+    "use-localhost": "node -e \"require('fs').writeFileSync('dev-remote.json','{}\\n')\""
   },
   "dependencies": {
     "react": "19.3.0",
