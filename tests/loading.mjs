@@ -1,4 +1,4 @@
-// Spike: does the prebuilt shell (federation host) load a screen from a
+// Test: does the prebuilt shell (federation host) load a screen from a
 // separately built Vite remote at run time, sharing one copy of React 19?
 // It also shows when CORS headers are needed. Runs in headless Chromium,
 // which stands in for the WebView engine. Not a phone test.

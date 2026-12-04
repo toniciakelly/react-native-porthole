@@ -1,5 +1,5 @@
-// STATUS: first draft. It type-checks against the design but has NOT been run
-// on a device or simulator yet. The browser spike only proves the shell side.
+// STATUS: early prototype. Runs on the iOS simulator and on a real iPhone.
+// Android is untested.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { WebView as RNWebView, type WebViewMessageEvent } from 'react-native-webview';

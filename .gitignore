@@ -3,4 +3,4 @@ dist
 .__mf__temp
 *.log
 packages/native/src/shellHtml.js
-spikes/*.png
+tests/*.png

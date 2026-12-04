@@ -1,4 +1,4 @@
-// Spike: the myTasks screens, loaded through the Porthole shell the same way
+// Test: the myTasks screens, loaded through the Porthole shell the same way
 // the mobile app loads them (shell HTML string on the remote's own address).
 // Headless Chromium stands in for the WebView. Not a phone test.
 import { createServer } from 'node:http';
@@ -102,7 +102,7 @@ try {
 }
 check('no page errors', errors.length === 0, errors.slice(0, 3));
 
-await page.screenshot({ path: join(root, 'spikes/tasks-screens.png') });
+await page.screenshot({ path: join(root, 'tests/tasks.png') });
 await browser.close();
 server.close();
 console.log(JSON.stringify(checks, null, 1));
