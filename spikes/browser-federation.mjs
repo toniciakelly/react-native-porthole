@@ -1,18 +1,18 @@
 // Spike: does the prebuilt shell (federation host) load a screen from a
 // separately built Vite remote at run time, sharing one copy of React 19?
-// Runs in headless Chromium, which stands in for the WebView engine.
-// It does NOT test a real phone, cookies, or speed.
+// It also shows when CORS headers are needed. Runs in headless Chromium,
+// which stands in for the WebView engine. Not a phone test.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { extname, join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
+import { extname, join, resolve } from 'node:path';
 
 // Playwright is installed globally in the dev container, so resolve it with require.
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const root = resolve(import.meta.dirname, '..');
 const SHELL = join(root, 'packages/shell/dist');
-const REMOTE = join(root, 'examples/remote-web/dist');
+const REMOTE = join(root, 'examples/remote-app/dist');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 
 function serve(dir, port, { cors }) {
@@ -45,45 +45,45 @@ async function run(label, { shellUrl, remoteOrigin, intercept }) {
   await page.goto(shellUrl);
   await page.waitForFunction(() => (window.__portholeOutbox || []).some((m) => m.type === 'ready'));
   await page.evaluate((entry) => {
-    window.__portholeReceive({
-      porthole: 1,
-      type: 'mount',
-      payload: { name: 'shop', entry, module: './CartScreen', props: { cartId: 'A-42' } },
-    });
+    window.__portholeReceive({ porthole: 1, type: 'mount', payload: { name: 'myTasks', entry, module: './TasksScreen', props: {} } });
   }, `${remoteOrigin}/remoteEntry.js`);
 
   const out = { label, pass: false };
   try {
-    await page.waitForSelector('text=Cart A-42', { timeout: 10000 });
+    await page.waitForSelector('[data-testid=task-t1]', { timeout: 10000 });
     out.msToScreen = Date.now() - t0;
-    out.remoteReact = await page.textContent('[data-testid=react-version]');
     out.shellReact = await page.evaluate(() => window.__portholeOutbox.find((m) => m.type === 'ready').payload.reactVersion);
-    // Hooks only work if host and remote use the SAME React instance.
-    await page.click('text=Add item');
-    out.countAfterClick = await page.textContent('[data-testid=count]');
-    await page.click('text=Checkout');
-    out.event = await page.evaluate(() => window.__portholeOutbox.find((m) => m.type === 'event')?.payload);
-    // Props update from the native side.
-    await page.evaluate(() => window.__portholeReceive({ porthole: 1, type: 'props', payload: { cartId: 'B-7' } }));
-    await page.waitForSelector('text=Cart B-7', { timeout: 5000 });
-    out.propsUpdate = true;
-    out.stateKeptAfterPropsUpdate = (await page.textContent('[data-testid=count]')) === 'Items: 2';
+    // Hooks (the checkbox state) only work if host and remote use the SAME React instance.
+    await page.locator('[data-testid=task-t1] input[type=checkbox]').check();
+    await page.waitForTimeout(150);
+    out.event = await page.evaluate(
+      () => window.__portholeOutbox.filter((m) => m.type === 'event' && m.payload.name === 'tasks-changed').at(-1)?.payload.detail,
+    );
+    // Props update from the native side must not reset the screen's state.
+    await page.evaluate(() => window.__portholeReceive({ porthole: 1, type: 'props', payload: { anything: 1 } }));
+    await page.waitForTimeout(150);
+    out.stateKeptAfterPropsUpdate = await page.locator('[data-testid=task-t1] input[type=checkbox]').isChecked();
     // Wrong protocol version must be rejected.
     await page.evaluate(() => window.__portholeReceive({ porthole: 99, type: 'mount', payload: {} }));
     out.rejectsWrongProtocol = await page.evaluate(() =>
       window.__portholeOutbox.some((m) => m.type === 'error' && m.payload.code === 'protocol_mismatch'),
     );
-    out.remoteCssApplied = (await page.evaluate(() => getComputedStyle(document.querySelector('.cart')).paddingTop)) === '16px';
+    out.remoteCssApplied = (await page.evaluate(() => getComputedStyle(document.querySelector('.task')).display)) === 'flex';
     out.sizeReported = await page.evaluate(() => window.__portholeOutbox.some((m) => m.type === 'size' && m.payload.height > 0));
     const remoteJs = requests.filter((u) => u.startsWith(remoteOrigin) && !u.includes('__porthole__') && u.endsWith('.js'));
     out.remoteJsFiles = remoteJs.length;
     out.remoteDownloadedItsOwnReactDom = remoteJs.some((u) => /react_mf_2_dom_mf_1_client/.test(u));
     out.pass =
-      out.countAfterClick === 'Items: 2' && out.event?.name === 'checkout' && out.propsUpdate && out.rejectsWrongProtocol && out.sizeReported && out.remoteCssApplied;
+      out.event?.done === 2 &&
+      out.stateKeptAfterPropsUpdate &&
+      out.rejectsWrongProtocol &&
+      out.sizeReported &&
+      out.remoteCssApplied &&
+      !out.remoteDownloadedItsOwnReactDom;
   } catch (e) {
     out.error = String(e).split('\n')[0];
   }
-  out.errors = errors.slice(0, 5);
+  out.errors = errors.slice(0, 3);
   await browser.close();
   return out;
 }
@@ -97,13 +97,12 @@ const results = [];
 results.push(await run('A different address, CORS on', { shellUrl: 'http://localhost:4173/', remoteOrigin: 'http://localhost:4174' }));
 // B: different addresses, NO CORS headers. Expected to fail; shows why C matters.
 results.push(await run('B different address, CORS off', { shellUrl: 'http://localhost:4173/', remoteOrigin: 'http://localhost:4175' }));
-// C: "same-address trick". The shell is served as if it lived on the remote's
-// address (what a WebView base URL or request interception would do).
+// C: "same-address trick". The shell HTML string is served as if it lived on
+// the remote's address, like WebView source={{ html, baseUrl }}.
 results.push(
   await run('C same address, CORS off', {
     shellUrl: 'http://localhost:4175/__porthole__/index.html',
     remoteOrigin: 'http://localhost:4175',
-    // Like WebView source={{ html, baseUrl }}: one HTML string, remote's address.
     intercept: async (page) => {
       const html = await readFile(join(SHELL, 'index.html'));
       await page.route('http://localhost:4175/__porthole__/**', (route) => route.fulfill({ body: html, contentType: 'text/html' }));
@@ -112,6 +111,8 @@ results.push(
 );
 
 console.log(JSON.stringify(results, null, 2));
-shellServer.close(); remoteCors.close(); remoteNoCors.close();
+shellServer.close();
+remoteCors.close();
+remoteNoCors.close();
 const expected = results[0].pass && !results[1].pass && results[2].pass;
 process.exit(expected ? 0 : 1);

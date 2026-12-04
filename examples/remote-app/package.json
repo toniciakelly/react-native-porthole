@@ -1,5 +1,5 @@
 {
-  "name": "porthole-example-my-tasks",
+  "name": "porthole-example-remote-app",
   "private": true,
   "type": "module",
   "scripts": {

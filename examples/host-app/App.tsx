@@ -1,48 +1,44 @@
-import React, { useState } from 'react';
-import { Button, SafeAreaView, StyleSheet, Text, View } from 'react-native';
-import { RemoteView } from './src/porthole';
-import remotes from './remotes.config';
+import React from 'react';
+import { ScrollView, StatusBar, StyleSheet, Text } from 'react-native';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { WeatherCard } from './src/widgets/WeatherCard';
+import { EmailCard } from './src/widgets/EmailCard';
+import { StockTicker } from './src/widgets/StockTicker';
+import { TasksCard } from './src/widgets/TasksCard';
 
-// Test app: a native header and footer with a remote web screen in between.
+// myDay: a native React Native home screen. Weather, email and stocks are
+// native widgets with mock data. The task list is a web screen from the
+// separate myTasks app, loaded at run time by Porthole.
 export default function App() {
-  const [cartId, setCartId] = useState('A-42');
-  const [log, setLog] = useState<string[]>(['waiting for the remote screen...']);
-  const add = (line: string) => {
-    console.log(`[porthole] ${line}`);
-    setLog((l) => [line, ...l].slice(0, 4));
-  };
-
   return (
-    <SafeAreaView style={styles.fill}>
-      <Text style={styles.title}>Native header (React Native)</Text>
-      <View style={styles.fill}>
-        <RemoteView
-          remotes={remotes}
-          remote="shop"
-          screen="./CartScreen"
-          props={{ cartId }}
-          onRendered={({ ms, reactVersion }) => add(`rendered in ${ms} ms, web React ${reactVersion}`)}
-          onEvent={(name, detail) => add(`event ${name} ${JSON.stringify(detail)}`)}
-          onError={(e) => add(`ERROR ${e.code} ${e.message ?? ''}`)}
-          fallback={<Text style={styles.loading}>Loading remote screen...</Text>}
-        />
-      </View>
-      <View style={styles.footer}>
-        <Button title="Native button: change cart" onPress={() => setCartId((c) => (c === 'A-42' ? 'B-7' : 'A-42'))} />
-        {log.map((line, i) => (
-          <Text key={i} style={styles.log}>
-            {line}
-          </Text>
-        ))}
-      </View>
-    </SafeAreaView>
+    <SafeAreaProvider>
+      <StatusBar barStyle="dark-content" />
+      <Day />
+    </SafeAreaProvider>
+  );
+}
+
+function Day() {
+  const insets = useSafeAreaInsets();
+  const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  return (
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 24, paddingHorizontal: 16 }}
+      keyboardShouldPersistTaps="handled"
+    >
+      <Text style={styles.date}>{today}</Text>
+      <Text style={styles.heading}>My Day</Text>
+      <WeatherCard />
+      <EmailCard />
+      <StockTicker />
+      <TasksCard />
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1 },
-  title: { fontSize: 18, fontWeight: '600', padding: 12 },
-  loading: { padding: 16 },
-  footer: { padding: 12, borderTopWidth: 1, borderColor: '#ccc' },
-  log: { fontSize: 12, color: '#333', marginTop: 4 },
+  screen: { flex: 1, backgroundColor: '#f2f2f7' },
+  date: { fontSize: 13, color: '#6c6c70', textTransform: 'uppercase', fontWeight: '600' },
+  heading: { fontSize: 32, fontWeight: '700', color: '#1c1c1e', marginBottom: 14 },
 });

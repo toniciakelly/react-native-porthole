@@ -35,14 +35,12 @@ The names and addresses are fixed inside the app, so a shipped app can only load
 
 | Path | What it is | State |
 | --- | --- | --- |
-| `packages/shell` | The federation host page that runs in the WebView. Builds to one self-contained HTML file. | Works in a headless browser |
-| `examples/remote-web` | A sample Vite + React 19 web app that exposes one screen | Works |
-| `packages/native` | The `<RemoteView>` component and `defineRemotes` | Renders the remote screen on the iOS simulator. Taps and Android not yet tested. |
-| `examples/host-app` | A plain React Native test app | Runs on the iOS simulator (iOS 26.3, Xcode 26.3) |
-| `examples/my-tasks` | myTasks: a Vite + React 19 task app with a list and a details page, exposed as a remote | Works in a headless browser |
-| `examples/myDay` | myDay: a React Native home screen with native weather, email and stock widgets, plus the myTasks screens loaded remotely | Type-checks and bundles. See its README. |
-| `spikes/my-tasks.mjs` | Checks every myTasks action through the shell | Passing |
-| `spikes/browser-federation.mjs` | The experiment that checks shell + remote together | Passing |
+| `packages/native` | The plugin: the `<RemoteView>` component and `defineRemotes`. This is the only folder published to npm. | Works on the iOS simulator and a real iPhone. Android untested. |
+| `packages/shell` | The federation host page that runs in the WebView. Builds to one self-contained HTML file. | Works |
+| `examples/remote-app` | **myTasks**: a Vite + React 19 task app (list and details page), exposed as a remote | Works |
+| `examples/host-app` | **myDay**: a React Native home screen with native weather, email and stock widgets, plus the myTasks screens loaded remotely | Works on the iOS simulator and a real iPhone. See its README. |
+| `spikes/browser-federation.mjs` | Checks that the shell loads the remote and shares React, with and without CORS | Passing |
+| `spikes/tasks-screens.mjs` | Checks every myTasks action through the shell | Passing |
 
 ## Run the experiment
 
@@ -50,7 +48,7 @@ The names and addresses are fixed inside the app, so a shipped app can only load
 npm install
 npm run build
 npm run spike:browser   # needs Playwright with Chromium
-npm run spike:my-tasks
+npm run spike:tasks
 ```
 
 ## What the experiment has shown so far (headless Chromium only)

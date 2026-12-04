@@ -9,7 +9,7 @@ import { extname, join, resolve } from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = resolve(import.meta.dirname, '..');
 const SHELL = join(root, 'packages/shell/dist/index.html');
-const REMOTE = join(root, 'examples/my-tasks/dist');
+const REMOTE = join(root, 'examples/remote-app/dist');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 const ORIGIN = 'http://localhost:4181';
 
@@ -102,7 +102,7 @@ try {
 }
 check('no page errors', errors.length === 0, errors.slice(0, 3));
 
-await page.screenshot({ path: join(root, 'spikes/my-tasks.png') });
+await page.screenshot({ path: join(root, 'spikes/tasks-screens.png') });
 await browser.close();
 server.close();
 console.log(JSON.stringify(checks, null, 1));
