@@ -35,21 +35,22 @@ The names and addresses are fixed inside the app, so a shipped app can only load
 
 | Path | What it is | State |
 | --- | --- | --- |
-| `packages/shell` | The federation host page that runs in the WebView. Builds to one self-contained HTML file. | Works in a headless browser |
-| `examples/remote-web` | A sample Vite + React 19 web app that exposes one screen | Works |
-| `packages/native` | The `<RemoteView>` component and `defineRemotes` | Renders the remote screen on the iOS simulator. Taps and Android not yet tested. |
-| `examples/host-app` | A plain React Native test app | Runs on the iOS simulator (iOS 26.3, Xcode 26.3) |
-| `spikes/browser-federation.mjs` | The experiment that checks shell + remote together | Passing |
+| `packages/native` | The plugin: the `<RemoteView>` component and `defineRemotes`. This is the only folder published to npm. | Works on the iOS simulator and a real iPhone. Android untested. |
+| `packages/shell` | The federation host page that runs in the WebView. Builds to one self-contained HTML file. | Works |
+| `examples/remote-app` | **myTasks**: a Vite + React 19 task app (list and details page), exposed as a remote | Works |
+| `examples/host-app` | **myDay**: a React Native home screen with native weather, email and stock widgets, plus the myTasks screens loaded remotely | Works on the iOS simulator and a real iPhone. See its README. |
+| `tests/loading.mjs` | Checks that the shell loads the remote and shares React, with and without CORS | Passing |
+| `tests/tasks.mjs` | Checks every myTasks action through the shell | Passing |
 
-## Run the experiment
+## Run the tests
 
 ```sh
 npm install
 npm run build
-npm run spike:browser   # needs Playwright with Chromium
+npm test                # needs Playwright with Chromium
 ```
 
-## What the experiment has shown so far (headless Chromium only)
+## What the browser tests show (headless Chromium only)
 
 - The prebuilt shell loads a screen from a separately built Vite remote that it knew nothing about at build time.
 - Both share one React 19 instance. The remote does not download its own copy of `react-dom`.

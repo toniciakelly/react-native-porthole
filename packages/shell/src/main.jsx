@@ -57,8 +57,10 @@ function App() {
   );
 
   useEffect(() => {
-    const ro = new ResizeObserver(() => send('size', { height: document.documentElement.scrollHeight }));
-    ro.observe(document.documentElement);
+    // Measure the content itself, not the page, so the height can also shrink.
+    const root = document.getElementById('porthole-root');
+    const ro = new ResizeObserver(() => send('size', { height: Math.ceil(root.getBoundingClientRect().height) }));
+    ro.observe(root);
     send('ready', { protocol: PROTOCOL, reactVersion });
     return () => ro.disconnect();
   }, []);

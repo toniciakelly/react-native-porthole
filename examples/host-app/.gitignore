@@ -76,3 +76,4 @@ yarn-error.log
 
 # Copied from packages/native by "npm run sync"
 src/porthole
+screenshots

@@ -4,11 +4,13 @@
   "license": "MIT",
   "workspaces": [
     "packages/shell",
-    "examples/remote-web"
+    "examples/remote-app"
   ],
   "scripts": {
-    "build": "npm run build -w @porthole/shell && npm run build -w porthole-example-remote",
-    "spike:browser": "node spikes/browser-federation.mjs",
-    "serve:remote": "npm run preview -w porthole-example-remote"
+    "build": "npm run build -w @porthole/shell && npm run build -w porthole-example-remote-app",
+    "serve:remote": "npm run preview -w porthole-example-remote-app",
+    "test:loading": "node tests/loading.mjs",
+    "test:tasks": "node tests/tasks.mjs",
+    "test": "npm run test:loading && npm run test:tasks"
   }
 }

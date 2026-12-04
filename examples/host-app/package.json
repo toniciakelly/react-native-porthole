@@ -1,5 +1,5 @@
 {
-  "name": "PortholeExample",
+  "name": "MyDay",
   "version": "0.0.1",
   "private": true,
   "scripts": {
@@ -9,12 +9,13 @@
     "start": "react-native start",
     "test": "jest",
     "sync": "rm -rf src/porthole && mkdir -p src && cp -R ../../packages/native/src src/porthole",
-    "postinstall": "npm run sync"
+    "postinstall": "npm run sync",
+    "use-lan": "node scripts/use-lan.mjs",
+    "use-localhost": "node -e \"require('fs').writeFileSync('dev-remote.json','{}\\n')\""
   },
   "dependencies": {
     "react": "19.3.0",
     "react-native": "0.88.1",
-    "@react-native/new-app-screen": "0.88.1",
     "react-native-safe-area-context": "^5.5.2",
     "react-native-webview": "^14.0.1"
   },
